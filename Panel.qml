@@ -161,37 +161,37 @@ Panel {
         root.settingsStatus = mimeSetErrors.text.trim() || "No se pudo cambiar la aplicación predeterminada"
       }
     }
-    Process {
-      id: bisyncConfigList
-      command: ["python3", root.bisyncConfigHelper, "load"]
-      stdout: StdioCollector {
-        onStreamFinished: {
-          try {
-            var config = JSON.parse(text)
-            root.bisyncRemote = config.remote
-            root.bisyncLocalPath = config.localPath
-            root.bisyncRemotes = config.remotes
-            root.bisyncStatus = ""
-          } catch (error) {
-            root.bisyncStatus = "No se pudo leer la configuración de sincronización"
-          }
+  }
+  Process {
+    id: bisyncConfigList
+    command: ["python3", root.bisyncConfigHelper, "load"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        try {
+          var config = JSON.parse(text)
+          root.bisyncRemote = config.remote
+          root.bisyncLocalPath = config.localPath
+          root.bisyncRemotes = config.remotes
+          root.bisyncStatus = ""
+        } catch (error) {
+          root.bisyncStatus = "No se pudo leer la configuración de sincronización"
         }
       }
-      stderr: StdioCollector { id: bisyncConfigErrors }
-      onExited: function(exitCode) {
-        if (exitCode !== 0) root.bisyncStatus = bisyncConfigErrors.text.trim() || "Error al consultar remotos"
-      }
     }
-    Process {
-      id: bisyncConfigSave
-      command: []
-      stdout: StdioCollector {
-        onStreamFinished: root.bisyncStatus = text.trim()
-      }
-      stderr: StdioCollector { id: bisyncSaveErrors }
-      onExited: function(exitCode) {
-        if (exitCode !== 0) root.bisyncStatus = bisyncSaveErrors.text.trim() || "No se pudo guardar la configuración"
-      }
+    stderr: StdioCollector { id: bisyncConfigErrors }
+    onExited: function(exitCode) {
+      if (exitCode !== 0) root.bisyncStatus = bisyncConfigErrors.text.trim() || "Error al consultar remotos"
+    }
+  }
+  Process {
+    id: bisyncConfigSave
+    command: []
+    stdout: StdioCollector {
+      onStreamFinished: root.bisyncStatus = text.trim()
+    }
+    stderr: StdioCollector { id: bisyncSaveErrors }
+    onExited: function(exitCode) {
+      if (exitCode !== 0) root.bisyncStatus = bisyncSaveErrors.text.trim() || "No se pudo guardar la configuración"
     }
   }
   Process {
