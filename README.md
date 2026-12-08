@@ -8,8 +8,9 @@ Plugin de barra para Omarchy que muestra el estado de un montaje `rclone`, las t
 - Transferencias activas consultadas mediante la API RC de rclone.
 - Actividad local y remota: archivos creados, modificados o eliminados.
 - Lista las últimas 50 actividades; los archivos existentes se abren al hacer clic.
-- Menú de ajustes con estado de `rclone`/`rsync` y selección de aplicaciones para `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt` y `.pptx`.
+- Menú **Configurar** para elegir el remoto, guardar la carpeta local de bisync sin iniciarlo y seleccionar aplicaciones para `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt` y `.pptx`.
 - Las asociaciones de archivos solo cambian cuando se elige una aplicación en el menú.
+- La configuración de bisync se guarda en `~/.config/rclone.activity/bisync.json`; no modifica `rclone.conf`, crea carpetas ni inicia sincronización.
 - Notificaciones de escritorio para cambios detectados.
 - Rutas locales bajo `~/OneDrive`.
 - Clic en una actividad reciente para abrir el archivo; las eliminaciones no se abren.
@@ -113,11 +114,11 @@ el montaje e informa claramente de cualquier error.
 ## Uso
 
 - Clic izquierdo en el icono: abre actividad; clic derecho: abre directamente **Ajustes**.
-- El botón **⚙ Ajustes** está junto a **Interfaz web**, **Abrir carpeta** y actualizar.
+- El botón **Configurar** está junto a **Interfaz web**, **Abrir carpeta** y actualizar.
 - Clic central: actualiza la información.
 - **Interfaz web**: abre la administración web con `rclone gui`.
 - **Abrir carpeta**: abre `~/OneDrive`.
-- **Ajustes**: permite elegir la aplicación predeterminada de cada formato Office. La sincronización `bisync` permanece pausada; no se inicia ni se excluyen carpetas. El montaje FUSE actual no debe usarse a la vez como carpeta local de bisync.
+- **Configurar**: permite elegir el remoto y guardar la ruta local de bisync, además de elegir la aplicación predeterminada de cada formato Office. Bisync permanece pausado: no se copian datos ni se excluyen carpetas. `~/OneDrive` es un montaje FUSE y no debe usarse como carpeta local de bisync hasta resolver el montaje.
 - **Última actividad**: abre la ruta del último archivo detectado.
 
 La detección remota se consulta cada 5 segundos y el panel refresca su actividad cada segundo. Las transferencias rápidas pueden no permanecer visibles en la cola, pero los cambios detectados se guardan en el registro y generan una notificación.
@@ -147,6 +148,7 @@ rclone.activity/
 ├── manifest.json
 ├── scripts/
 │   ├── rclone-activity-watch.sh
+│   ├── rclone-bisync-config.py
 │   ├── rclone-mime-apps.py
 │   └── rclone-remote-activity-watch.sh
 └── systemd/
