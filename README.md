@@ -112,7 +112,7 @@ el montaje e informa claramente de cualquier error.
 
 ## Uso
 
-- Clic izquierdo o derecho en el icono: abre el panel.
+- Clic izquierdo en el icono: abre actividad; clic derecho: abre directamente **Ajustes**.
 - Clic central: actualiza la información.
 - **Interfaz web**: abre la administración web con `rclone gui`.
 - **Abrir carpeta**: abre `~/OneDrive`.

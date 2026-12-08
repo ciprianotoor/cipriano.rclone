@@ -24,7 +24,7 @@ BarWidget {
     text: panelLoader.item ? panelLoader.item.icon : "󰆼"
     tooltipText: panelLoader.item ? panelLoader.item.tooltip : "Rclone"
     onPressed: function(b) {
-      if (b === Qt.RightButton) root.togglePanel()
+      if (b === Qt.RightButton && panelLoader.item) panelLoader.item.showSettings()
       else if (b === Qt.MiddleButton && panelLoader.item) panelLoader.item.refresh()
       else root.togglePanel()
     }
