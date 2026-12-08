@@ -4,7 +4,7 @@ state_dir="$HOME/.local/state/rclone"
 log_file="$state_dir/activity.log"
 mkdir -p "$state_dir"
 touch "$log_file"
-inotifywait -m -r -e create,close_write,moved_to,delete --format '%e|%w%f' /OneDrive 2>/dev/null | while IFS='|' read -r event path; do
+inotifywait -m -r -e create,close_write,moved_to,delete --format '%e|%w%f' "$HOME/OneDrive" 2>/dev/null | while IFS='|' read -r event path; do
   case "$event" in
     CREATE*|MOVED_TO*) action="Creado" ;;
     CLOSE_WRITE*) action="Modificado" ;;

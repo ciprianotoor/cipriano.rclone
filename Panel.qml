@@ -21,6 +21,7 @@ Panel {
   property string transfer: ""
   property string transfers: "No hay archivos sincronizándose ahora"
   property string serviceState: "comprobando…"
+  readonly property string mountPath: Quickshell.env("HOME") + "/OneDrive"
   readonly property string icon: "󰆼"
   readonly property string tooltip: "Rclone: " + serviceState + (transfer === "" ? "" : " · " + transfer)
   function openFromHotkey() { root.controller.show(); refresh() }
@@ -32,7 +33,7 @@ Panel {
     log.running = false
     Qt.callLater(function() { log.running = true })
   }
-  function openWeb() { root.lastAction = "Interfaz web abierta"; if (root.bar) root.bar.run("xdg-open http://127.0.0.1:5572") }
+  function openWeb() { root.lastAction = "Interfaz web abierta"; if (root.bar) root.bar.run("rclone gui") }
   Process {
     id: serviceCheck
     command: ["systemctl", "--user", "is-active", "rclone-onedrive.service"]
@@ -56,7 +57,7 @@ Panel {
             for (var i = 0; i < Math.min(active.length, 6); i++) {
               var item = active[i]
               var remoteName = String(item.name || item.path || "archivo en transferencia")
-              var localName = remoteName.indexOf("/") === 0 ? remoteName : "/OneDrive/" + remoteName
+              var localName = remoteName.indexOf("/") === 0 ? remoteName : root.mountPath + "/" + remoteName
               names.push(localName)
             }
             root.transfers = names.join("\n")
@@ -90,6 +91,7 @@ Panel {
     }
   }
   Process { id: openActivity; command: ["xdg-open", root.lastPath]; onExited: root.lastAction = "Actividad abierta" }
+  Process { id: openFolder; command: ["xdg-open", root.mountPath] }
   readonly property string homeActivityLog: Quickshell.env("HOME") + "/.local/state/rclone/activity.log"
   Timer { interval: 1000; running: true; repeat: true; onTriggered: root.refresh() }
   Component.onCompleted: refresh()
@@ -142,7 +144,7 @@ Panel {
           spacing: Style.space(4)
           Text { text: "ACTIVIDAD"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
           Text { text: root.transfer === "" ? "Sin transferencias" : root.transfer; textFormat: Text.PlainText; color: Commons.Color.accent; font.bold: true }
-          Text { text: "Destino  /OneDrive"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.25); font.pixelSize: 11 }
+          Text { text: "Destino  " + root.mountPath; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.25); font.pixelSize: 11 }
         }
       }
       Text { text: "TRANSFERENCIAS"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
@@ -175,7 +177,7 @@ Panel {
           width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: folderMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
           Behavior on color { ColorAnimation { duration: Style.duration(160) } }
           Text { anchors.centerIn: parent; text: "Abrir carpeta"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
-          MouseArea { id: folderMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Carpeta OneDrive abierta"; if (root.bar) root.bar.run("xdg-open /OneDrive"); root.close() } }
+          MouseArea { id: folderMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Carpeta OneDrive abierta"; openFolder.command = ["xdg-open", root.mountPath]; openFolder.running = true; root.close() } }
         }
         Rectangle {
           width: Style.space(34); height: Style.space(30); radius: Style.space(6); color: refreshMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)

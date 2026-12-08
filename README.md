@@ -8,9 +8,9 @@ Plugin de barra para Omarchy que muestra el estado de un montaje `rclone`, las t
 - Transferencias activas consultadas mediante la API RC de rclone.
 - Actividad local y remota: archivos creados, modificados o eliminados.
 - Notificaciones de escritorio para cambios detectados.
-- Rutas locales bajo `/OneDrive`.
+- Rutas locales bajo `~/OneDrive`.
 - Clic sobre la última actividad para abrir su ruta.
-- Interfaz web en `http://127.0.0.1:5572`.
+- Interfaz web abierta con `rclone gui`.
 - Colores y estados adaptados al tema actual de Omarchy.
 
 ## Requisitos
@@ -72,7 +72,7 @@ Por defecto usa:
 
 ```text
 Remoto:       onedrive:
-Montaje:      /OneDrive
+Montaje:       ~/OneDrive
 API RC:       http://127.0.0.1:5572
 Registro:     ~/.local/state/rclone/activity.log
 ```
@@ -89,7 +89,7 @@ el estado actual antes de cambiar nada. Hazme preguntas y espera mis respuestas:
 
 1. ¿Qué remoto de rclone debo usar? Comprueba los nombres con `rclone listremotes`;
    el valor predeterminado es `onedrive:`.
-2. ¿Mantengo el punto de montaje `/OneDrive`?
+2. ¿Mantengo el punto de montaje `~/OneDrive`?
 3. ¿Quieres que añada `rclone.activity` a la barra derecha?
 4. ¿Quieres que instale y habilite los servicios de usuario para que arranquen
    automáticamente?
@@ -110,8 +110,8 @@ el montaje e informa claramente de cualquier error.
 
 - Clic izquierdo o derecho en el icono: abre el panel.
 - Clic central: actualiza la información.
-- **Interfaz web**: abre la administración web de rclone.
-- **Abrir carpeta**: abre `/OneDrive`.
+- **Interfaz web**: abre la administración web con `rclone gui`.
+- **Abrir carpeta**: abre `~/OneDrive`.
 - **Última actividad**: abre la ruta del último archivo detectado.
 
 La detección remota se consulta cada 5 segundos y el panel refresca su actividad cada segundo. Las transferencias rápidas pueden no permanecer visibles en la cola, pero los cambios detectados se guardan en el registro y generan una notificación.
@@ -122,7 +122,7 @@ La detección remota se consulta cada 5 segundos y el panel refresca su activida
 systemctl --user status rclone-onedrive.service
 systemctl --user status rclone-activity.service
 systemctl --user status rclone-remote-activity.service
-findmnt /OneDrive
+findmnt ~/OneDrive
 tail -f ~/.local/state/rclone/activity.log
 ```
 

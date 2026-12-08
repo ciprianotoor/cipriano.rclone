@@ -12,7 +12,7 @@ while :; do
     while IFS='|' read -r path stamp; do
       [ -z "$path" ] && continue
       if ! grep -Fqx "$path|$stamp" "$snapshot"; then
-        local_path="/OneDrive/$path"
+        local_path="$HOME/OneDrive/$path"
         printf '%s|Creado o modificado|%s\n' "$(date '+%H:%M:%S')" "$local_path" >> "$log_file"
         notify-send -a "Rclone" "OneDrive: archivo actualizado" "$local_path" 2>/dev/null || true
       fi
