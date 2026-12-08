@@ -14,7 +14,7 @@ Panel {
   manageIpc: false
   property var anchorItem: null
   property var hostWidget: null
-  property string activity: "Sin actividad reciente"
+  property var recentFiles: []
   property string lastAction: ""
   property string lastPath: ""
   property int lastDeletes: 0
@@ -77,16 +77,17 @@ Panel {
     stdout: StdioCollector {
       onStreamFinished: {
         var lines = text.trim().split("\n")
-        var useful = []
+        var entries = []
         for (var i = 0; i < lines.length; i++) {
           var line = lines[i].trim()
-          var lower = line.toLowerCase()
           var fields = line.split("|")
-          if (fields.length >= 3) root.lastPath = fields.slice(2).join("|")
-          if (line === "" || lower.indexOf("error") >= 0 || lower.indexOf("warn") >= 0 || lower.indexOf("failed") >= 0 || lower.indexOf("webgui") >= 0 || lower.indexOf("gui") >= 0 || lower.indexOf("serving") >= 0 || lower.indexOf("release") >= 0 || lower.indexOf("downloaded") >= 0) continue
-          useful.push(fields.length >= 3 ? fields[0] + "  " + fields[1] + "  " + fields.slice(2).join("|") : line)
+          if (fields.length < 3) continue
+          var path = fields.slice(2).join("|")
+          if (path === "") continue
+          entries.unshift({ time: fields[0], action: fields[1], path: path })
         }
-        root.activity = useful.length > 0 ? useful.slice(-2).join("\n") : "Sin actividad reciente"
+        root.recentFiles = entries
+        if (entries.length > 0) root.lastPath = entries[0].path
       }
     }
   }
@@ -103,7 +104,7 @@ Panel {
     open: root.opened
     centerOnBar: false
     contentWidth: Style.space(460)
-    contentHeight: Style.space(420)
+    contentHeight: Style.space(460)
     content: Column {
       anchors.fill: parent
       anchors.margins: Style.space(10)
@@ -155,15 +156,61 @@ Panel {
         color: Qt.darker(root.bar.foreground, 3.8)
         Text { id: transferText; anchors.fill: parent; anchors.margins: Style.space(10); text: root.transfers; textFormat: Text.PlainText; color: root.bar.foreground; height: Style.space(32); maximumLineCount: 2; elide: Text.ElideRight; wrapMode: Text.NoWrap; clip: true }
       }
-      Text { text: "ÚLTIMA ACTIVIDAD"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
+      Text { text: "ACTIVIDAD RECIENTE · CLIC PARA ABRIR"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
       Rectangle {
         width: parent.width
-        height: Style.space(44)
+        height: Style.space(112)
         radius: Style.space(7)
-        color: activityMouse.containsMouse && root.lastPath !== "" ? Style.hoverFillFor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
-        Behavior on color { ColorAnimation { duration: Style.duration(160) } }
-        Text { anchors.fill: parent; anchors.margins: Style.space(10); text: root.activity !== "Sin actividad reciente" ? root.activity : (root.lastAction !== "" ? root.lastAction : "Sin actividad reciente"); textFormat: Text.PlainText; color: root.bar.foreground; maximumLineCount: 2; elide: Text.ElideRight; wrapMode: Text.NoWrap; clip: true }
-        MouseArea { id: activityMouse; anchors.fill: parent; hoverEnabled: true; onClicked: if (root.lastPath !== "") { openActivity.command = ["xdg-open", root.lastPath]; openActivity.running = true; root.close() } }
+        color: Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+        ListView {
+          id: activityList
+          anchors.fill: parent
+          anchors.margins: Style.space(4)
+          clip: true
+          model: root.recentFiles
+          spacing: Style.space(3)
+          ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+          delegate: Rectangle {
+            required property var modelData
+            width: activityList.width
+            height: Style.space(32)
+            radius: Style.space(5)
+            color: activityMouse.containsMouse && activityMouse.enabled
+              ? Style.hoverFillFor(root.bar.foreground, Commons.Color.accent)
+              : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+            Text {
+              anchors.fill: parent
+              anchors.margins: Style.space(8)
+              text: modelData.time + "  " + modelData.action + "  " + modelData.path
+              textFormat: Text.PlainText
+              color: root.bar.foreground
+              maximumLineCount: 1
+              elide: Text.ElideMiddle
+              verticalAlignment: Text.AlignVCenter
+              clip: true
+            }
+            MouseArea {
+              id: activityMouse
+              anchors.fill: parent
+              enabled: modelData.action !== "Eliminado"
+              hoverEnabled: enabled
+              cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+              onClicked: {
+                root.lastPath = modelData.path
+                openActivity.command = ["xdg-open", root.lastPath]
+                openActivity.running = true
+                root.close()
+              }
+            }
+          }
+        }
+        Text {
+          anchors.centerIn: parent
+          visible: root.recentFiles.length === 0
+          text: root.lastAction !== "" ? root.lastAction : "Sin actividad reciente"
+          textFormat: Text.PlainText
+          color: Qt.darker(root.bar.foreground, 1.25)
+        }
       }
       Row {
         spacing: Style.space(8)

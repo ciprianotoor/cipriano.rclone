@@ -7,9 +7,10 @@ Plugin de barra para Omarchy que muestra el estado de un montaje `rclone`, las t
 - Estado del servicio `rclone-onedrive.service`.
 - Transferencias activas consultadas mediante la API RC de rclone.
 - Actividad local y remota: archivos creados, modificados o eliminados.
+- Lista las últimas 50 actividades; los archivos existentes se abren al hacer clic.
 - Notificaciones de escritorio para cambios detectados.
 - Rutas locales bajo `~/OneDrive`.
-- Clic sobre la última actividad para abrir su ruta.
+- Clic en una actividad reciente para abrir el archivo; las eliminaciones no se abren.
 - Interfaz web abierta con `rclone gui`.
 - Colores y estados adaptados al tema actual de Omarchy.
 

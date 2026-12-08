@@ -7,4 +7,4 @@ if [ ! -s "$log_file" ]; then
   exit 0
 fi
 
-tail -n 2 "$log_file"
+tail -n 50 "$log_file"
