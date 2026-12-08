@@ -20,7 +20,7 @@ Panel {
   property int lastDeletes: 0
   property string transfer: ""
   property string transfers: "No hay archivos sincronizándose ahora"
-  property string serviceState: "comprobando…"
+  property string serviceState: "abre el panel para consultar"
   property bool settingsOpen: false
   property bool rcloneInstalled: false
   property bool rcloneChecked: false
@@ -37,6 +37,14 @@ Panel {
   readonly property string mimeHelper: Quickshell.env("HOME") + "/.config/omarchy/plugins/rclone.activity/scripts/rclone-mime-apps.py"
   readonly property string bisyncConfigHelper: Quickshell.env("HOME") + "/.config/omarchy/plugins/rclone.activity/scripts/rclone-bisync-config.py"
   readonly property string icon: "󰆼"
+  // Theme-aware glass palette: all surfaces follow Omarchy's live colors.
+  readonly property color foreground: root.bar ? root.bar.foreground : Commons.Color.foreground
+  readonly property color mutedForeground: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.62)
+  readonly property color divider: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.16)
+  readonly property color glassSurface: Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, 0.18)
+  readonly property color cardSurface: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.07)
+  readonly property color cardBorder: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.14)
+  readonly property color accentSurface: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.22)
   readonly property string tooltip: "Rclone: " + serviceState + (transfer === "" ? "" : " · " + transfer)
   function openFromHotkey() { settingsOpen = false; root.controller.show(); refresh() }
   function toggle() { opened ? close() : openFromHotkey() }
@@ -213,9 +221,8 @@ Panel {
     }
   }
   readonly property string homeActivityLog: Quickshell.env("HOME") + "/.local/state/rclone/activity.log"
-  Timer { interval: 1000; running: true; repeat: true; onTriggered: root.refresh() }
-  Component.onCompleted: refresh()
-  KeyboardPanel {
+  Timer { interval: 10000; running: root.opened; repeat: true; onTriggered: root.refresh() }
+  GlassKeyboardPanel {
     id: panel
     anchorItem: root.anchorItem
     owner: root.hostWidget || root
@@ -245,7 +252,7 @@ Panel {
         Column {
           spacing: Style.space(2)
           Text { text: "RCLONE"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: Style.font.title; font.bold: true }
-          Text { text: "OneDrive"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.35); font.pixelSize: 12 }
+          Text { text: "OneDrive"; textFormat: Text.PlainText; color: root.mutedForeground; font.pixelSize: 12 }
         }
         Item { Layout.fillWidth: true }
         Text { text: root.serviceState === "activo" ? "● ACTIVO" : "● DETENIDO"; textFormat: Text.PlainText; color: root.serviceState === "activo" ? Commons.Color.accent : Commons.Color.urgent; font.pixelSize: 12; font.bold: true }
@@ -253,30 +260,30 @@ Panel {
       Rectangle {
         width: parent.width
         height: 1
-        color: Qt.darker(root.bar.foreground, 3.0)
+        color: root.divider
       }
       Row {
         spacing: Style.space(8)
         Rectangle {
-          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: webMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
+          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: webMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.accentSurface
           Behavior on color { ColorAnimation { duration: Style.duration(160) } }
           Text { anchors.centerIn: parent; text: "Interfaz web"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
           MouseArea { id: webMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.openWeb(); root.close() } }
         }
         Rectangle {
-          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: folderMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: folderMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.cardSurface
           Behavior on color { ColorAnimation { duration: Style.duration(160) } }
           Text { anchors.centerIn: parent; text: "Abrir carpeta"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
           MouseArea { id: folderMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Carpeta OneDrive abierta"; openFolder.command = ["xdg-open", root.mountPath]; openFolder.running = true; root.close() } }
         }
         Rectangle {
-          width: Style.space(34); height: Style.space(30); radius: Style.space(6); color: refreshMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+          width: Style.space(34); height: Style.space(30); radius: Style.space(6); color: refreshMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.cardSurface
           Behavior on color { ColorAnimation { duration: Style.duration(160) } }
           Text { anchors.centerIn: parent; text: "↻"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 18 }
           MouseArea { id: refreshMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Actividad actualizada"; root.refresh(); root.close() } }
         }
         Rectangle {
-          width: Style.space(96); height: Style.space(30); radius: Style.space(6); color: settingsMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
+          width: Style.space(96); height: Style.space(30); radius: Style.space(6); color: settingsMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.accentSurface
           Behavior on color { ColorAnimation { duration: Style.duration(160) } }
           Text { anchors.centerIn: parent; text: "Configurar"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
           MouseArea { id: settingsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.showSettings() }
@@ -286,32 +293,34 @@ Panel {
         width: parent.width
         height: Style.space(64)
         radius: Style.space(8)
-        color: Qt.darker(root.bar.foreground, 3.5)
+        color: root.cardSurface
         border.width: 1
-        border.color: Qt.darker(root.bar.foreground, 2.8)
+        border.color: root.cardBorder
         Column {
           anchors.fill: parent
           anchors.margins: Style.space(10)
           spacing: Style.space(4)
-          Text { text: "ACTIVIDAD"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
+          Text { text: "ACTIVIDAD"; textFormat: Text.PlainText; color: root.mutedForeground; font.pixelSize: 11; font.bold: true }
           Text { text: root.transfer === "" ? "Sin transferencias" : root.transfer; textFormat: Text.PlainText; color: Commons.Color.accent; font.bold: true }
-          Text { text: "Destino  " + root.mountPath; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.25); font.pixelSize: 11 }
+          Text { text: "Destino  " + root.mountPath; textFormat: Text.PlainText; color: root.mutedForeground; font.pixelSize: 11 }
         }
       }
-      Text { text: "TRANSFERENCIAS"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
+      Text { text: "TRANSFERENCIAS"; textFormat: Text.PlainText; color: root.mutedForeground; font.pixelSize: 11; font.bold: true }
       Rectangle {
         width: parent.width
         height: Style.space(52)
         radius: Style.space(8)
-        color: Qt.darker(root.bar.foreground, 3.8)
+        color: root.cardSurface
         Text { id: transferText; anchors.fill: parent; anchors.margins: Style.space(10); text: root.transfers; textFormat: Text.PlainText; color: root.bar.foreground; height: Style.space(32); maximumLineCount: 2; elide: Text.ElideRight; wrapMode: Text.NoWrap; clip: true }
       }
-      Text { text: "ACTIVIDAD RECIENTE · CLIC PARA ABRIR"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
+      Text { text: "ACTIVIDAD RECIENTE · CLIC PARA ABRIR"; textFormat: Text.PlainText; color: root.mutedForeground; font.pixelSize: 11; font.bold: true }
       Rectangle {
         width: parent.width
         height: Style.space(112)
         radius: Style.space(7)
-        color: Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+        color: root.glassSurface
+        border.width: 1
+        border.color: root.cardBorder
         ListView {
           id: activityList
           anchors.fill: parent
@@ -327,7 +336,7 @@ Panel {
             radius: Style.space(5)
             color: activityMouse.containsMouse && activityMouse.enabled
               ? Style.hoverFillFor(root.bar.foreground, Commons.Color.accent)
-              : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+              : root.cardSurface
             Text {
               anchors.fill: parent
               anchors.margins: Style.space(8)
@@ -359,34 +368,7 @@ Panel {
           visible: root.recentFiles.length === 0
           text: root.lastAction !== "" ? root.lastAction : "Sin actividad reciente"
           textFormat: Text.PlainText
-          color: Qt.darker(root.bar.foreground, 1.25)
-        }
-      }
-      Row {
-        spacing: Style.space(8)
-        Rectangle {
-          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: webMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
-          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
-          Text { anchors.centerIn: parent; text: "Interfaz web"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
-          MouseArea { id: webMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.openWeb(); root.close() } }
-        }
-        Rectangle {
-          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: folderMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
-          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
-          Text { anchors.centerIn: parent; text: "Abrir carpeta"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
-          MouseArea { id: folderMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Carpeta OneDrive abierta"; openFolder.command = ["xdg-open", root.mountPath]; openFolder.running = true; root.close() } }
-        }
-        Rectangle {
-          width: Style.space(34); height: Style.space(30); radius: Style.space(6); color: refreshMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
-          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
-          Text { anchors.centerIn: parent; text: "↻"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 18 }
-          MouseArea { id: refreshMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Actividad actualizada"; root.refresh(); root.close() } }
-        }
-        Rectangle {
-          width: Style.space(96); height: Style.space(30); radius: Style.space(6); color: settingsMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
-          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
-          Text { anchors.centerIn: parent; text: "Configurar"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
-          MouseArea { id: settingsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.showSettings() }
+          color: root.mutedForeground
         }
       }
         }
@@ -401,13 +383,13 @@ Panel {
           spacing: Style.space(8)
           Rectangle {
             width: Style.space(72); height: Style.space(28); radius: Style.space(6)
-            color: backMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+            color: backMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.cardSurface
             Text { anchors.centerIn: parent; text: "← Volver"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
             MouseArea { id: backMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.settingsOpen = false }
           }
           Text { text: "CONFIGURAR"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: Style.font.title; font.bold: true; verticalAlignment: Text.AlignVCenter }
         }
-        Rectangle { width: parent.width; height: 1; color: Qt.darker(root.bar.foreground, 3.0) }
+        Rectangle { width: parent.width; height: 1; color: root.divider }
         Row {
           width: parent.width
           spacing: Style.space(8)
@@ -423,7 +405,7 @@ Panel {
               radius: Style.space(6)
               color: root.settingsTab === modelData.index
                 ? Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
-                : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+                : root.cardSurface
               Text {
                 anchors.centerIn: parent
                 text: modelData.label
@@ -458,7 +440,7 @@ Panel {
               width: parent.width
               text: "Se usa rclone bisync para OneDrive; rsync no se conecta directamente. Guardar aquí no inicia la sincronización."
               textFormat: Text.PlainText
-              color: Qt.darker(root.bar.foreground, 1.25)
+              color: root.mutedForeground
               wrapMode: Text.WordWrap
               font.pixelSize: 11
             }
@@ -501,7 +483,7 @@ Panel {
               spacing: Style.space(8)
               Rectangle {
                 width: Style.space(136); height: Style.space(28); radius: Style.space(6)
-                color: saveConfigMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
+                color: saveConfigMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.accentSurface
                 Text { anchors.centerIn: parent; text: "Guardar"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
                 MouseArea {
                   id: saveConfigMouse
@@ -516,7 +498,7 @@ Panel {
               }
               Rectangle {
                 width: Style.space(144); height: Style.space(28); radius: Style.space(6)
-                color: remoteConfigMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+                color: remoteConfigMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.cardSurface
                 Text { anchors.centerIn: parent; text: "Configurar remoto"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
                 MouseArea {
                   id: remoteConfigMouse
@@ -528,7 +510,7 @@ Panel {
               Rectangle {
                 visible: root.rcloneChecked && !root.rcloneInstalled
                 width: Style.space(124); height: Style.space(28); radius: Style.space(6)
-                color: installMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
+                color: installMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.accentSurface
                 Text { anchors.centerIn: parent; text: "Instalar rclone"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
                 MouseArea {
                   id: installMouse
@@ -544,7 +526,7 @@ Panel {
               visible: root.bisyncStatus !== ""
               textFormat: Text.PlainText
               color: root.bisyncStatus.indexOf("rclone bisync settings:") === 0 || root.bisyncStatus.indexOf("No se pudo") === 0
-                ? Commons.Color.urgent : Qt.darker(root.bar.foreground, 1.25)
+                ? Commons.Color.urgent : root.mutedForeground
               wrapMode: Text.WordWrap
               font.pixelSize: 10
             }
@@ -553,7 +535,7 @@ Panel {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: Style.space(7)
-            Text { text: "APLICACIONES PARA ARCHIVOS OFFICE"; textFormat: Text.PlainText; color: Qt.darker(root.bar.foreground, 1.4); font.pixelSize: 11; font.bold: true }
+            Text { text: "APLICACIONES PARA ARCHIVOS OFFICE"; textFormat: Text.PlainText; color: root.mutedForeground; font.pixelSize: 11; font.bold: true }
             ListView {
               id: mimeListView
               width: parent.width
@@ -597,7 +579,7 @@ Panel {
               visible: root.settingsStatus !== ""
               textFormat: Text.PlainText
               color: root.settingsStatus.indexOf("No se pudo") === 0 || root.settingsStatus.indexOf("rclone MIME") === 0
-                ? Commons.Color.urgent : Qt.darker(root.bar.foreground, 1.3)
+                ? Commons.Color.urgent : root.mutedForeground
               wrapMode: Text.WordWrap
               font.pixelSize: 10
             }
