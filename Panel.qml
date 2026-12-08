@@ -201,6 +201,28 @@ Panel {
         }
         Item { Layout.fillWidth: true }
         Text { text: root.serviceState === "activo" ? "● ACTIVO" : "● DETENIDO"; textFormat: Text.PlainText; color: root.serviceState === "activo" ? Commons.Color.accent : Commons.Color.urgent; font.pixelSize: 12; font.bold: true }
+        Rectangle {
+          width: Style.space(82)
+          height: Style.space(28)
+          radius: Style.space(6)
+          color: settingsHeaderMouse.containsMouse
+            ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent)
+            : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
+          Text {
+            anchors.centerIn: parent
+            text: "⚙ Ajustes"
+            textFormat: Text.PlainText
+            color: root.bar.foreground
+            font.pixelSize: 11
+            font.bold: true
+          }
+          MouseArea {
+            id: settingsHeaderMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: root.showSettings()
+          }
+        }
       }
       Rectangle {
         width: parent.width
@@ -306,12 +328,6 @@ Panel {
           Behavior on color { ColorAnimation { duration: Style.duration(160) } }
           Text { anchors.centerIn: parent; text: "↻"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 18 }
           MouseArea { id: refreshMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Actividad actualizada"; root.refresh(); root.close() } }
-        }
-        Rectangle {
-          width: Style.space(82); height: Style.space(30); radius: Style.space(6); color: settingsMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
-          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
-          Text { anchors.centerIn: parent; text: "⚙ Ajustes"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
-          MouseArea { id: settingsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.showSettings() }
         }
       }
         }
