@@ -8,6 +8,8 @@ Plugin de barra para Omarchy que muestra el estado de un montaje `rclone`, las t
 - Transferencias activas consultadas mediante la API RC de rclone.
 - Actividad local y remota: archivos creados, modificados o eliminados.
 - Lista las últimas 50 actividades; los archivos existentes se abren al hacer clic.
+- Menú de ajustes con estado de `rclone`/`rsync` y selección de aplicaciones para `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt` y `.pptx`.
+- Las asociaciones de archivos solo cambian cuando se elige una aplicación en el menú.
 - Notificaciones de escritorio para cambios detectados.
 - Rutas locales bajo `~/OneDrive`.
 - Clic en una actividad reciente para abrir el archivo; las eliminaciones no se abren.
@@ -22,11 +24,12 @@ Plugin de barra para Omarchy que muestra el estado de un montaje `rclone`, las t
 - `fuse3` para `rclone mount`.
 - `inotify-tools` para detectar cambios locales (`inotifywait`).
 - `systemd --user` y `notify-send`.
+- `python3`, `gio` y `xdg-utils` para consultar y cambiar asociaciones de archivos.
 
 Comprueba las dependencias:
 
 ```bash
-command -v rclone inotifywait notify-send systemctl
+command -v rclone inotifywait notify-send systemctl python3 gio xdg-mime
 rclone listremotes
 ```
 
@@ -113,6 +116,7 @@ el montaje e informa claramente de cualquier error.
 - Clic central: actualiza la información.
 - **Interfaz web**: abre la administración web con `rclone gui`.
 - **Abrir carpeta**: abre `~/OneDrive`.
+- **Ajustes**: permite elegir la aplicación predeterminada de cada formato Office. La sincronización `bisync` permanece pausada; no se inicia ni se excluyen carpetas. El montaje FUSE actual no debe usarse a la vez como carpeta local de bisync.
 - **Última actividad**: abre la ruta del último archivo detectado.
 
 La detección remota se consulta cada 5 segundos y el panel refresca su actividad cada segundo. Las transferencias rápidas pueden no permanecer visibles en la cola, pero los cambios detectados se guardan en el registro y generan una notificación.
@@ -142,6 +146,7 @@ rclone.activity/
 ├── manifest.json
 ├── scripts/
 │   ├── rclone-activity-watch.sh
+│   ├── rclone-mime-apps.py
 │   └── rclone-remote-activity-watch.sh
 └── systemd/
     ├── rclone-onedrive.service
