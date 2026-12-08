@@ -113,6 +113,7 @@ el montaje e informa claramente de cualquier error.
 ## Uso
 
 - Clic izquierdo en el icono: abre actividad; clic derecho: abre directamente **Ajustes**.
+- El botón **⚙ Ajustes** está junto a **Interfaz web**, **Abrir carpeta** y actualizar.
 - Clic central: actualiza la información.
 - **Interfaz web**: abre la administración web con `rclone gui`.
 - **Abrir carpeta**: abre `~/OneDrive`.
