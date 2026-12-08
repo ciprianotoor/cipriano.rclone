@@ -255,6 +255,33 @@ Panel {
         height: 1
         color: Qt.darker(root.bar.foreground, 3.0)
       }
+      Row {
+        spacing: Style.space(8)
+        Rectangle {
+          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: webMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
+          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
+          Text { anchors.centerIn: parent; text: "Interfaz web"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
+          MouseArea { id: webMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.openWeb(); root.close() } }
+        }
+        Rectangle {
+          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: folderMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
+          Text { anchors.centerIn: parent; text: "Abrir carpeta"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
+          MouseArea { id: folderMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Carpeta OneDrive abierta"; openFolder.command = ["xdg-open", root.mountPath]; openFolder.running = true; root.close() } }
+        }
+        Rectangle {
+          width: Style.space(34); height: Style.space(30); radius: Style.space(6); color: refreshMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.background)
+          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
+          Text { anchors.centerIn: parent; text: "↻"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 18 }
+          MouseArea { id: refreshMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Actividad actualizada"; root.refresh(); root.close() } }
+        }
+        Rectangle {
+          width: Style.space(96); height: Style.space(30); radius: Style.space(6); color: settingsMouse.containsMouse ? Style.hoverStateColor(root.bar.foreground, Commons.Color.accent) : Style.normalFillFor(root.bar.foreground, Commons.Color.accent)
+          Behavior on color { ColorAnimation { duration: Style.duration(160) } }
+          Text { anchors.centerIn: parent; text: "Configurar"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
+          MouseArea { id: settingsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.showSettings() }
+        }
+      }
       Rectangle {
         width: parent.width
         height: Style.space(64)
