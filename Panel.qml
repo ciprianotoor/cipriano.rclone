@@ -37,7 +37,7 @@ Panel {
   readonly property string mimeHelper: Quickshell.env("HOME") + "/.config/omarchy/plugins/rclone.activity/scripts/rclone-mime-apps.py"
   readonly property string bisyncConfigHelper: Quickshell.env("HOME") + "/.config/omarchy/plugins/rclone.activity/scripts/rclone-bisync-config.py"
   readonly property string icon: "󰆼"
-  readonly property string tooltip: "Rclone: " + serviceState + " · clic derecho: ajustes" + (transfer === "" ? "" : " · " + transfer)
+  readonly property string tooltip: "Rclone: " + serviceState + (transfer === "" ? "" : " · " + transfer)
   function openFromHotkey() { settingsOpen = false; root.controller.show(); refresh() }
   function toggle() { opened ? close() : openFromHotkey() }
   function close() { root.controller.hide() }
