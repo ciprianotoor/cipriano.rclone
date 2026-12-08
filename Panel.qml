@@ -237,7 +237,7 @@ Panel {
           width: parent.width - Style.space(12)
           anchors.left: parent.left
           anchors.leftMargin: Style.space(6)
-      spacing: Style.space(12)
+      spacing: Style.space(8)
       Row {
         width: parent.width
         spacing: Style.space(10)
