@@ -272,9 +272,9 @@ Panel {
           MouseArea { id: webMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.openWeb(); root.close() } }
         }
         Rectangle {
-          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: folderMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.cardSurface
+          width: Style.space(112); height: Style.space(30); radius: Style.space(6); color: folderMouse.containsMouse ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : root.accentSurface
           Behavior on color { ColorAnimation { duration: Style.duration(160) } }
-          Text { anchors.centerIn: parent; text: "Abrir carpeta"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11 }
+          Text { anchors.centerIn: parent; text: "Abrir carpeta"; textFormat: Text.PlainText; color: root.bar.foreground; font.pixelSize: 11; font.bold: true }
           MouseArea { id: folderMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { root.lastAction = "Carpeta OneDrive abierta"; openFolder.command = ["xdg-open", root.mountPath]; openFolder.running = true; root.close() } }
         }
         Rectangle {
