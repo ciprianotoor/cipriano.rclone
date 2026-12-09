@@ -228,10 +228,11 @@ Panel {
     owner: root.hostWidget || root
     bar: root.bar
     open: root.opened
+    onCloseRequested: root.controller.hide()
     centerOnBar: false
     contentWidth: Style.space(460)
     contentHeight: Style.space(460)
-    content: StackLayout {
+    StackLayout {
       anchors.fill: parent
       anchors.margins: Style.space(10)
       currentIndex: root.settingsOpen ? 1 : 0

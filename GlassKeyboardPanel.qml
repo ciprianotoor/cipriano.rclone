@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
 
@@ -13,6 +14,8 @@ PanelWindow {
   required property QtObject bar
   property var owner: null
   property bool open: false
+  readonly property bool opened: open
+  signal closeRequested()
   property int contentWidth: Style.space(460)
   property int contentHeight: Style.space(460)
   property int padding: Style.spacing.popupPadding
@@ -33,7 +36,7 @@ PanelWindow {
     ? anchorItem.mapToItem(anchorItem.QsWindow.window.contentItem, 0, 0)
     : Qt.point(0, 0)
 
-  function close() { root.open = false }
+  function close() { root.closeRequested() }
 
   MouseArea {
     anchors.fill: parent
@@ -50,9 +53,7 @@ PanelWindow {
       : root.barSize + Style.gapsOut
     width: root.contentWidth
     height: root.contentHeight
-    color: Qt.rgba(Commons.Color.popups.background.r,
-                   Commons.Color.popups.background.g,
-                   Commons.Color.popups.background.b, 0.18)
+    color: Commons.Color.popups.background
     borderSpec: Border.surfaceSpec("popups", "border",
       Qt.rgba(Commons.Color.popups.border.r,
               Commons.Color.popups.border.g,
